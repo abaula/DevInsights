@@ -39,12 +39,12 @@ Ordering.sln
 ```csharp
 public sealed class DomainException : Exception
 {
-public DomainException(string message) : base(message) { }
+    public DomainException(string message) : base(message) { }
 }
 
 public interface IDomainEvent
 {
-DateTimeOffset OccurredOn { get; }
+    DateTimeOffset OccurredOn { get; }
 }
 
 public enum OrderStatus { Draft, Confirmed, Paid, Cancelled }
@@ -66,7 +66,7 @@ public sealed record Address(string Country, string City, string Street);
 ```csharp
 // фрагмент Order.AddLine - полный листинг в п. 4
 if (qty <= 0)
-throw new DomainException("Количество товара должно быть больше нуля.");
+    throw new DomainException("Количество товара должно быть больше нуля.");
 ```
 
 ### 2. Объект-значение (Value Object)
@@ -82,23 +82,24 @@ Value Object - это неизменяемый объект, описывающ�
 ```csharp
 public sealed record Money
 {
-public decimal Amount { get; }
-public string Currency { get; }
+    public decimal Amount { get; }
+    public string Currency { get; }
 
-public Money(decimal amount, string currency)
-{
-if (amount < 0)
-throw new DomainException("Сумма не может быть отрицательной.");
-if (string.IsNullOrWhiteSpace(currency) || currency.Length != 3)
-throw new DomainException("Валюта - трёхбуквенный код ISO 4217.");
+    public Money(decimal amount, string currency)
+    {
+        if (amount < 0)
+            throw new DomainException("Сумма не может быть отрицательной.");
 
-Amount = amount;
-Currency = currency.ToUpperInvariant();
-}
+        if (string.IsNullOrWhiteSpace(currency) || currency.Length != 3)
+            throw new DomainException("Валюта - трёхбуквенный код ISO 4217.");
 
-public Money Add(Money other) => Currency == other.Currency
-? new Money(Amount + other.Amount, Currency)
-: throw new DomainException("Нельзя складывать разные валюты.");
+        Amount = amount;
+        Currency = currency.ToUpperInvariant();
+    }
+
+    public Money Add(Money other) => Currency == other.Currency
+        ? new Money(Amount + other.Amount, Currency)
+        : throw new DomainException("Нельзя складывать разные валюты.");
 }
 ```
 
@@ -123,28 +124,34 @@ public Money Add(Money other) => Currency == other.Currency
 ```csharp
 public sealed class Customer : IEquatable<Customer>
 {
-public Guid Id { get; }
-public string Name { get; private set; }
+    public Guid Id { get; }
+    public string Name { get; private set; }
 
-public Customer(Guid id, string name)
-{
-if (id == Guid.Empty) throw new DomainException("Некорректный Id.");
-if (string.IsNullOrWhiteSpace(name)) throw new DomainException("Имя не может быть пустым.");
-Id = id;
-Name = name;
-}
+    public Customer(Guid id, string name)
+    {
+        if (id == Guid.Empty)
+            throw new DomainException("Некорректный Id.");
 
-public void Rename(string newName)
-{
-if (string.IsNullOrWhiteSpace(newName)) throw new DomainException("Имя не может быть пустым.");
-Name = newName;
-}
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainException("Имя не может быть пустым.");
 
-public bool Equals(Customer? other) => other is not null && Id == other.Id;
-public override bool Equals(object? obj) => Equals(obj as Customer);
-public override int GetHashCode() => Id.GetHashCode();
-public static bool operator ==(Customer? left, Customer? right) => Equals(left, right);
-public static bool operator !=(Customer? left, Customer? right) => !Equals(left, right);
+        Id = id;
+        Name = name;
+    }
+
+    public void Rename(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+            throw new DomainException("Имя не может быть пустым.");
+
+        Name = newName;
+    }
+
+    public bool Equals(Customer? other) => other is not null && Id == other.Id;
+    public override bool Equals(object? obj) => Equals(obj as Customer);
+    public override int GetHashCode() => Id.GetHashCode();
+    public static bool operator ==(Customer? left, Customer? right) => Equals(left, right);
+    public static bool operator !=(Customer? left, Customer? right) => !Equals(left, right);
 }
 ```
 
@@ -186,87 +193,94 @@ public static bool operator !=(Customer? left, Customer? right) => !Equals(left,
 ```csharp
 public sealed class Order // Aggregate Root - физическая граница агрегата в коде.
 {
-private readonly List<OrderLine> _lines = new();
-private readonly List<IDomainEvent> _domainEvents = new();
+    private readonly List<OrderLine> _lines = new();
+    private readonly List<IDomainEvent> _domainEvents = new();
 
-public Guid Id { get; private set; }
-public Guid CustomerId { get; private set; }
-public Address ShippingAddress { get; private set; }
-public OrderStatus Status { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid CustomerId { get; private set; }
+    public Address ShippingAddress { get; private set; }
+    public OrderStatus Status { get; private set; }
 
-public IReadOnlyCollection<OrderLine> Lines => _lines.AsReadOnly();
-public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+    public IReadOnlyCollection<OrderLine> Lines => _lines.AsReadOnly();
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-// Инвариант единой валюты (см. AddLine) делает это сложение корректным
-public decimal TotalAmount => _lines.Sum(l => l.UnitPrice.Amount * l.Quantity);
+    // Инвариант единой валюты (см. AddLine) делает это сложение корректным
+    public decimal TotalAmount => _lines.Sum(l => l.UnitPrice.Amount * l.Quantity);
 
-private Order(Guid id, Guid customerId, Address shippingAddress)
-{
-Id = id;
-CustomerId = customerId;
-ShippingAddress = shippingAddress;
-Status = OrderStatus.Draft;
-}
+    private Order(Guid id, Guid customerId, Address shippingAddress)
+    {
+        Id = id;
+        CustomerId = customerId;
+        ShippingAddress = shippingAddress;
+        Status = OrderStatus.Draft;
+    }
 
-// Фабрика: объект сразу рождается валидным (п. 8)
-public static Order CreateDraft(Guid customerId, Address shippingAddress)
-{
-if (customerId == Guid.Empty) throw new DomainException("Требуется клиент.");
-ArgumentNullException.ThrowIfNull(shippingAddress);
+    // Фабрика: объект сразу рождается валидным (п. 8)
+    public static Order CreateDraft(Guid customerId, Address shippingAddress)
+    {
+        if (customerId == Guid.Empty)
+            throw new DomainException("Требуется клиент.");
 
-return new Order(Guid.NewGuid(), customerId, shippingAddress);
-}
+        ArgumentNullException.ThrowIfNull(shippingAddress);
 
-public void AddLine(Guid productId, Money price, int qty)
-{
-if (Status != OrderStatus.Draft)
-throw new DomainException("Нельзя менять подтверждённый заказ.");
-if (qty <= 0)
-throw new DomainException("Количество товара должно быть больше нуля.");
-if (_lines.Any(l => l.ProductId == productId))
-throw new DomainException("Товар уже в заказе - измените количество строки.");
-if (_lines.Count > 0 && price.Currency != _lines[0].UnitPrice.Currency)
-throw new DomainException("Все строки заказа должны быть в одной валюте.");
+        return new Order(Guid.NewGuid(), customerId, shippingAddress);
+    }
 
-_lines.Add(new OrderLine(productId, price, qty));
-}
+    public void AddLine(Guid productId, Money price, int qty)
+    {
+        if (Status != OrderStatus.Draft)
+            throw new DomainException("Нельзя менять подтверждённый заказ.");
 
-public void Confirm()
-{
-if (Status != OrderStatus.Draft || _lines.Count == 0)
-throw new DomainException("Подтвердить можно только непустой черновик.");
-Status = OrderStatus.Confirmed;
-}
+        if (qty <= 0)
+            throw new DomainException("Количество товара должно быть больше нуля.");
 
-public void Pay(Money amount)
-{
-if (Status != OrderStatus.Confirmed)
-throw new DomainException("Оплатить можно только подтверждённый заказ.");
+        if (_lines.Any(l => l.ProductId == productId))
+            throw new DomainException("Товар уже в заказе - измените количество строки.");
 
-// Confirm гарантирует непустой список; равенство record сравнивает и сумму, и валюту
-var expected = new Money(TotalAmount, _lines[0].UnitPrice.Currency);
-if (amount != expected)
-throw new DomainException("Оплата должна совпадать с суммой заказа.");
+        if (_lines.Count > 0 && price.Currency != _lines[0].UnitPrice.Currency)
+            throw new DomainException("Все строки заказа должны быть в одной валюте.");
 
-Status = OrderStatus.Paid;
-_domainEvents.Add(new OrderPaidEvent(Id, amount, DateTimeOffset.UtcNow));
-}
+        _lines.Add(new OrderLine(productId, price, qty));
+    }
+
+    public void Confirm()
+    {
+        if (Status != OrderStatus.Draft || _lines.Count == 0)
+            throw new DomainException("Подтвердить можно только непустой черновик.");
+
+        Status = OrderStatus.Confirmed;
+    }
+
+    public void Pay(Money amount)
+    {
+        if (Status != OrderStatus.Confirmed)
+            throw new DomainException("Оплатить можно только подтверждённый заказ.");
+
+        // Confirm гарантирует непустой список; равенство record сравнивает и сумму, и валюту
+        var expected = new Money(TotalAmount, _lines[0].UnitPrice.Currency);
+
+        if (amount != expected)
+            throw new DomainException("Оплата должна совпадать с суммой заказа.");
+
+        Status = OrderStatus.Paid;
+        _domainEvents.Add(new OrderPaidEvent(Id, amount, DateTimeOffset.UtcNow));
+    }
 }
 
 public sealed class OrderLine // Сущность с локальной идентичностью внутри агрегата
 {
-public Guid Id { get; private set; }
-public Guid ProductId { get; private set; }
-public Money UnitPrice { get; private set; }
-public int Quantity { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid ProductId { get; private set; }
+    public Money UnitPrice { get; private set; }
+    public int Quantity { get; private set; }
 
-internal OrderLine(Guid productId, Money unitPrice, int quantity)
-{
-Id = Guid.NewGuid(); // Id уникален в пределах заказа, снаружи не используется
-ProductId = productId;
-UnitPrice = unitPrice;
-Quantity = quantity;
-}
+    internal OrderLine(Guid productId, Money unitPrice, int quantity)
+    {
+        Id = Guid.NewGuid(); // Id уникален в пределах заказа, снаружи не используется
+        ProductId = productId;
+        UnitPrice = unitPrice;
+        Quantity = quantity;
+    }
 }
 ```
 
@@ -284,9 +298,9 @@ Quantity = quantity;
 
 ```csharp
 public sealed record OrderPaidEvent(
-Guid OrderId,
-Money PaidAmount,
-DateTimeOffset OccurredOn) : IDomainEvent;
+    Guid OrderId,
+    Money PaidAmount,
+    DateTimeOffset OccurredOn) : IDomainEvent;
 ```
 
 Событие порождает сам агрегат в бизнес-методе - см. `Order.Pay()` выше. Различайте два вида событий: **доменные** распространяются внутри контекста (в процессе, обработчик может войти в ту же транзакцию); **интеграционные** - это контракты наружу, в другие контексты, и их публикуют через Outbox (см. сценарий ниже).
@@ -302,23 +316,25 @@ DateTimeOffset OccurredOn) : IDomainEvent;
 ```csharp
 public sealed class TransferService
 {
-// Account - агрегат модуля счетов (листинг опущен).
-// Withdraw/Deposit создают движения, помеченные Id транзакции:
-// до подтверждения в журнале они не считаются завершёнными.
-// TransferTransaction - агрегат записи журнала перевода.
-public void Transfer(Account from, Account to, Money amount, TransferTransaction transaction)
-{
-if (from.Id == to.Id)
-throw new DomainException("Нельзя переводить на тот же счёт.");
-if (amount.Amount <= 0)
-throw new DomainException("Сумма перевода должна быть положительной.");
-if (transaction.Status != TransferStatus.Pending)
-throw new DomainException("Подтвердить можно только начатую транзакцию.");
+    // Account - агрегат модуля счетов (листинг опущен).
+    // Withdraw/Deposit создают движения, помеченные Id транзакции:
+    // до подтверждения в журнале они не считаются завершёнными.
+    // TransferTransaction - агрегат записи журнала перевода.
+    public void Transfer(Account from, Account to, Money amount, TransferTransaction transaction)
+    {
+        if (from.Id == to.Id)
+            throw new DomainException("Нельзя переводить на тот же счёт.");
 
-from.Withdraw(amount, transaction.Id);
-to.Deposit(amount, transaction.Id);
-transaction.Confirm(from, to, amount);
-}
+        if (amount.Amount <= 0)
+            throw new DomainException("Сумма перевода должна быть положительной.");
+
+        if (transaction.Status != TransferStatus.Pending)
+            throw new DomainException("Подтвердить можно только начатую транзакцию.");
+
+        from.Withdraw(amount, transaction.Id);
+        to.Deposit(amount, transaction.Id);
+        transaction.Confirm(from, to, amount);
+    }
 }
 ```
 
@@ -329,35 +345,36 @@ public enum TransferStatus { Pending, Confirmed, Cancelled }
 
 public sealed class TransferTransaction // агрегат записи журнала перевода
 {
-public Guid Id { get; private set; }
-public Guid FromId { get; private set; }
-public Guid ToId { get; private set; }
-public Money Amount { get; private set; }
-public TransferStatus Status { get; private set; }
+    public Guid Id { get; private set; }
+    public Guid FromId { get; private set; }
+    public Guid ToId { get; private set; }
+    public Money Amount { get; private set; }
+    public TransferStatus Status { get; private set; }
 
-private TransferTransaction(Guid id, Guid fromId, Guid toId, Money amount)
-{
-Id = id;
-FromId = fromId;
-ToId = toId;
-Amount = amount;
-Status = TransferStatus.Pending;
-}
+    private TransferTransaction(Guid id, Guid fromId, Guid toId, Money amount)
+    {
+        Id = id;
+        FromId = fromId;
+        ToId = toId;
+        Amount = amount;
+        Status = TransferStatus.Pending;
+    }
 
-public static TransferTransaction Start(Guid fromId, Guid toId, Money amount)
-=> new(Guid.NewGuid(), fromId, toId, amount);
+    public static TransferTransaction Start(Guid fromId, Guid toId, Money amount)
+        => new(Guid.NewGuid(), fromId, toId, amount);
 
-public void Confirm(Account from, Account to, Money amount)
-{
-if (Status != TransferStatus.Pending)
-throw new DomainException("Транзакция уже обработана.");
-if (from.Id != FromId || to.Id != ToId || amount != Amount)
-throw new DomainException("Подтверждение не совпадает с записью журнала.");
+    public void Confirm(Account from, Account to, Money amount)
+    {
+        if (Status != TransferStatus.Pending)
+            throw new DomainException("Транзакция уже обработана.");
 
-Status = TransferStatus.Confirmed;
-// Application Service сохранит эту запись в журнале -
-// именно она делает перевод фактом
-}
+        if (from.Id != FromId || to.Id != ToId || amount != Amount)
+            throw new DomainException("Подтверждение не совпадает с записью журнала.");
+
+        Status = TransferStatus.Confirmed;
+        // Application Service сохранит эту запись в журнале -
+        // именно она делает перевод фактом
+    }
 }
 ```
 
@@ -396,8 +413,8 @@ Status = TransferStatus.Confirmed;
 ```csharp
 public interface IOrderRepository
 {
-Task<Order?> GetByIdAsync(Guid id, CancellationToken ct = default);
-Task AddAsync(Order order, CancellationToken ct = default);
+    Task<Order?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task AddAsync(Order order, CancellationToken ct = default);
 }
 ```
 
@@ -424,30 +441,30 @@ Task AddAsync(Order order, CancellationToken ct = default);
 // Ordering.Infrastructure/Persistence - модель хранения, анемичная намеренно
 public sealed class OrderData
 {
-public Guid Id { get; set; }
-public Guid CustomerId { get; set; }
-public string Country { get; set; } = "";
-public string City { get; set; } = "";
-public string Street { get; set; } = "";
-public string Status { get; set; } = "";
-public byte[] Version { get; set; } = Array.Empty<byte>(); // токен конкурентности
-public List<OrderLineData> Lines { get; set; } = new();
+    public Guid Id { get; set; }
+    public Guid CustomerId { get; set; }
+    public string Country { get; set; } = "";
+    public string City { get; set; } = "";
+    public string Street { get; set; } = "";
+    public string Status { get; set; } = "";
+    public byte[] Version { get; set; } = Array.Empty<byte>(); // токен конкурентности
+    public List<OrderLineData> Lines { get; set; } = new();
 }
 
 public sealed class OrderLineData
 {
-public Guid Id { get; set; }
-public Guid ProductId { get; set; }
-public decimal UnitPriceAmount { get; set; }
-public string UnitPriceCurrency { get; set; } = "";
-public int Quantity { get; set; }
+    public Guid Id { get; set; }
+    public Guid ProductId { get; set; }
+    public decimal UnitPriceAmount { get; set; }
+    public string UnitPriceCurrency { get; set; } = "";
+    public int Quantity { get; set; }
 }
 
 // Тоже Infrastructure: домен про этот интерфейс не знает
 public interface IOrderSerializer
 {
-OrderData ToData(Order order);
-Order ToDomain(OrderData data);
+    OrderData ToData(Order order);
+    Order ToDomain(OrderData data);
 }
 ```
 
@@ -458,21 +475,21 @@ Order ToDomain(OrderData data);
 
 // фрагмент Order
 internal static Order Restore(Guid id, Guid customerId, Address shippingAddress,
-OrderStatus status, IEnumerable<OrderLine> lines)
+    OrderStatus status, IEnumerable<OrderLine> lines)
 {
-var order = new Order(id, customerId, shippingAddress);
-order.Status = status;
-order._lines.AddRange(lines);
-return order;
+    var order = new Order(id, customerId, shippingAddress);
+    order.Status = status;
+    order._lines.AddRange(lines);
+    return order;
 }
 
 // фрагмент OrderLine: конструктор восстановления принимает существующий Id
 internal OrderLine(Guid id, Guid productId, Money unitPrice, int quantity)
 {
-Id = id;
-ProductId = productId;
-UnitPrice = unitPrice;
-Quantity = quantity;
+    Id = id;
+    ProductId = productId;
+    UnitPrice = unitPrice;
+    Quantity = quantity;
 }
 ```
 
@@ -483,28 +500,28 @@ Quantity = quantity;
 ```csharp
 internal sealed class EfOrderRepository : IOrderRepository
 {
-private readonly OrderingDbContext _db;
-private readonly IOrderSerializer _serializer;
+    private readonly OrderingDbContext _db;
+    private readonly IOrderSerializer _serializer;
 
-public EfOrderRepository(OrderingDbContext db, IOrderSerializer serializer)
-=> (_db, _serializer) = (db, serializer);
+    public EfOrderRepository(OrderingDbContext db, IOrderSerializer serializer)
+        => (_db, _serializer) = (db, serializer);
 
-public async Task<Order?> GetByIdAsync(Guid id, CancellationToken ct = default)
-{
-OrderData? data = await _db.Orders.Include(o => o.Lines)
-.FirstOrDefaultAsync(o => o.Id == id, ct);
-return data is null ? null : _serializer.ToDomain(data);
-}
+    public async Task<Order?> GetByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        OrderData? data = await _db.Orders.Include(o => o.Lines)
+        .FirstOrDefaultAsync(o => o.Id == id, ct);
+        return data is null ? null : _serializer.ToDomain(data);
+    }
 
-public async Task AddAsync(Order order, CancellationToken ct = default)
-=> await _db.Orders.AddAsync(_serializer.ToData(order), ct);
+    public async Task AddAsync(Order order, CancellationToken ct = default)
+        => await _db.Orders.AddAsync(_serializer.ToData(order), ct);
 
-// При отдельной модели хранения сохранение становится явным
-public Task SaveAsync(Order order, CancellationToken ct = default)
-{
-_db.Orders.Update(_serializer.ToData(order));
-return Task.CompletedTask;
-}
+    // При отдельной модели хранения сохранение становится явным
+    public Task SaveAsync(Order order, CancellationToken ct = default)
+    {
+        _db.Orders.Update(_serializer.ToData(order));
+        return Task.CompletedTask;
+    }
 }
 ```
 
@@ -539,11 +556,11 @@ return Task.CompletedTask;
 ```csharp
 public sealed class HighValueOrderSpecification
 {
-private readonly decimal _threshold;
-public HighValueOrderSpecification(decimal threshold) => _threshold = threshold;
+    private readonly decimal _threshold;
+    public HighValueOrderSpecification(decimal threshold) => _threshold = threshold;
 
-public bool IsSatisfiedBy(Order order) =>
-order.Status == OrderStatus.Paid && order.TotalAmount >= _threshold;
+    public bool IsSatisfiedBy(Order order) =>
+    order.Status == OrderStatus.Paid && order.TotalAmount >= _threshold;
 }
 ```
 
@@ -578,26 +595,26 @@ public sealed record PayOrderCommand(Guid OrderId, decimal Amount, string Curren
 
 public interface IUnitOfWork // объявляется в Application, реализуется в Infrastructure
 {
-Task SaveChangesAsync(CancellationToken ct = default);
+    Task SaveChangesAsync(CancellationToken ct = default);
 }
 
 public sealed class PayOrderHandler // Application Service
 {
-private readonly IOrderRepository _orders;
-private readonly IUnitOfWork _uow;
+    private readonly IOrderRepository _orders;
+    private readonly IUnitOfWork _uow;
 
-public PayOrderHandler(IOrderRepository orders, IUnitOfWork uow)
-=> (_orders, _uow) = (orders, uow);
+    public PayOrderHandler(IOrderRepository orders, IUnitOfWork uow)
+        => (_orders, _uow) = (orders, uow);
 
-public async Task Handle(PayOrderCommand cmd, CancellationToken ct)
-{
-Order order = await _orders.GetByIdAsync(cmd.OrderId, ct)
-?? throw new DomainException("Заказ не найден.");
+    public async Task Handle(PayOrderCommand cmd, CancellationToken ct)
+    {
+        Order order = await _orders.GetByIdAsync(cmd.OrderId, ct)
+            ?? throw new DomainException("Заказ не найден.");
 
-order.Pay(new Money(cmd.Amount, cmd.Currency)); // вся бизнес-логика - в агрегате
+        order.Pay(new Money(cmd.Amount, cmd.Currency)); // вся бизнес-логика - в агрегате
 
-await _uow.SaveChangesAsync(ct); // коммит + диспатч доменных событий
-}
+        await _uow.SaveChangesAsync(ct); // коммит + диспатч доменных событий
+    }
 }
 ```
 
