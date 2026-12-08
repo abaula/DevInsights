@@ -89,6 +89,7 @@
  - [Крепостные микросервисы: как ИТ-отдел стал придворным театром современного бизнеса](SerfMicroservicesITDepartmentCourtTheater/readme.md)
  - [Иллюзия инженерии: Почему управление - это искусство понимания человека, а не настройка KPI](ManagementIllusionOfEngineering/readme.md)
  - [Самосаботаж руководства: почему боссы уничтожают собственный бизнес](ExecutiveSelfSabotage/readme.md)
+ - [Некомпенсируемый актив: почему способность держать слово дороже любых компетенций](NonCompensableAsset/readme.md)
 
  ## О том, и об этом
 
