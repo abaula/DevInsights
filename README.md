@@ -107,3 +107,4 @@
 - [Добро пожаловать в цифровой вольер: как YouTube воскресил человеческие зоопарки](WelcomeToDigitalEnclosure/readme.md)
 - [Искусство интеллектуальной войны: Тактика спора по заветам Сунь-Цзы](ArtOfIntellectualWarfareSunTzu/readme.md)
 - [Ловушка выстраданного счастья: почему мы обесцениваем то, что достаётся легко](TrapHardWonHappiness/readme.md)
+- [Ловушка красивых графиков: почему трёхфазную сеть придумали не ради гармонии, и в чём разница между знанием и пониманием](KnowledgeUnderstandingDifference/readme.md)
