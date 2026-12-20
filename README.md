@@ -8,6 +8,11 @@
 
 Раздел посвящен принципам и практикам построения архитектуры программного обеспечения на уровне кода и приложений: от фундаментальных структур до современных шаблонов, обеспечивающих масштабируемость, читаемость и поддерживаемость систем.
 
+- **Справочник разработчика:**
+    - [Управление памятью, типы и контракты данных в современном C#](DevGuideMemoryManagementCSharp/readme.md)
+    - [Вариантность обобщённых интерфейсов в C#](VarianceCSharp/readme.md)
+    - [DDD в исходном коде](DDDInSourceCodeDotNetQuickGuide/readme.md)
+    - [DDD Events: хрупкость против надёжности](DDDEvents/readme.md)
 - [Function Object - как основа бизнес логики приложения](FunctionObject/readme.md)
 - [Снижаем когнитивную сложность при проектировании архитектуры приложения](ReducingCognitiveComplexity/readme.md)
 - [Шаблон проектирования Buffer](BufferPattern/readme.md)
@@ -24,9 +29,6 @@
 - [Парадигма продуктовой алгоритмизации: компромисс между когнитивной нагрузкой, экономикой инфраструктуры и зрелостью системного управления](ParadigmProductAlgorithmization/readme.md)
 - [Комбинаторный взрыв фреймворков как следствие магического мышления](CombinatorialExplosionFrameworksMagicalThinking/readme.md)
 - [От DNS до Service Mesh: управление адресацией и трафиком в распределённых приложениях](FromDNSToServiceMesh/readme.md)
-- [Справочник разработчика: Управление памятью, типы и контракты данных в современном C#](DevGuideMemoryManagementCSharp/readme.md)
-- [DDD в исходном коде: краткое руководство для C#-разработчика](DDDInSourceCodeDotNetQuickGuide/readme.md)
-- [DDD Events: хрупкость против надёжности](DDDEvents/readme.md)
 - [Сквозь маркетинговый шум: Инженерная деконструкция систем хранения данных](EngineeringDeconstructionDataStorageSystems/readme.md)
 - [Когда использовать FSM в реальной жизни: как укротить сложность и написать минимум кода](FSMInRealWorldProjects/readme.md)
 - [Как правильно выбирать задачи для LLM и избегать архитектурных ошибок](HowChooseRightTasksForLLM/readme.md)
