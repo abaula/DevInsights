@@ -6,7 +6,7 @@
 
 > **«Пусть $\varphi(x)$ — свойство, доказуемое для объектов $x$ типа $T$. Тогда $\varphi(y)$ должно быть истинным для объектов $y$ типа $S$, где $S$ — подтип $T$».**
 >
-> *В оригинале: «Let $\varphi(x)$ be a property provable about objects $x$ of type $T$. Then $\varphi(y)$ should be true for objects $y$ of type $S$ where $S$ is a subtype of $T$».*
+> В оригинале: «Let $\varphi(x)$ be a property provable about objects $x$ of type $T$. Then $\varphi(y)$ should be true for objects $y$ of type $S$ where $S$ is a subtype of $T$».
 
 Если перевести это с языка формальной логики на инженерный язык: любой клиентский код, работающий с абстракцией `T` (интерфейсом или базовым классом), не должен сломаться, если вместо `T` ему подставят реализацию `S`.
 
