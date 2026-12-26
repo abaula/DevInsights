@@ -13,6 +13,7 @@
     - [Вариантность обобщённых интерфейсов в C#](VarianceCSharp/readme.md)
     - [DDD в исходном коде](DDDInSourceCodeDotNetQuickGuide/readme.md)
     - [DDD Events: хрупкость против надёжности](DDDEvents/readme.md)
+    - [Принцип подстановки Лисков (LSP) взгляд через теорию множеств и контракты](LSPPrinciple/readme.md)
 - [Function Object - как основа бизнес логики приложения](FunctionObject/readme.md)
 - [Снижаем когнитивную сложность при проектировании архитектуры приложения](ReducingCognitiveComplexity/readme.md)
 - [Шаблон проектирования Buffer](BufferPattern/readme.md)
